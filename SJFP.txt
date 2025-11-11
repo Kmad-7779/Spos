@@ -1,0 +1,102 @@
+//SJFP
+
+import java.util.Scanner;
+
+class SJF_Preemptive {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of processes: ");
+        int n = sc.nextInt();
+
+        int[] process = new int[n];
+        int[] arrival_time = new int[n];
+        int[] burst_time = new int[n];
+        int[] remaining_time = new int[n];
+        int[] completion_time = new int[n];
+        int[] waiting_time = new int[n];
+        int[] turnaround_time = new int[n];
+
+        // Input arrival time and burst time
+        for (int i = 0; i < n; i++) {
+            System.out.println("Process " + (i + 1) + ":");
+            System.out.print("Arrival time: ");
+            arrival_time[i] = sc.nextInt();
+            System.out.print("Burst time: ");
+            burst_time[i] = sc.nextInt();
+            process[i] = i + 1;
+            remaining_time[i] = burst_time[i]; // Initially remaining time = burst time
+        }
+
+        int completed = 0, currentTime = 0, minIndex = -1;
+        int minRemainingTime = Integer.MAX_VALUE;
+        boolean foundProcess = false;
+
+        while (completed < n) {
+            minRemainingTime = Integer.MAX_VALUE;
+            foundProcess = false;
+
+            // Find process with shortest remaining time at current time
+            for (int i = 0; i < n; i++) {
+                if (arrival_time[i] <= currentTime &&
+                    remaining_time[i] > 0 &&
+                    remaining_time[i] < minRemainingTime) {
+                    minRemainingTime = remaining_time[i];
+                    minIndex = i;
+                    foundProcess = true;
+                }
+            }
+
+            if (!foundProcess) {
+                currentTime++; // No process arrived yet, increment time
+                continue;
+            }
+
+            // Process with min remaining time runs for 1 unit
+            remaining_time[minIndex]--;
+            currentTime++;
+
+            // If process finished
+            if (remaining_time[minIndex] == 0) {
+                completed++;
+                completion_time[minIndex] = currentTime;
+                turnaround_time[minIndex] = completion_time[minIndex] - arrival_time[minIndex];
+                waiting_time[minIndex] = turnaround_time[minIndex] - burst_time[minIndex];
+                if (waiting_time[minIndex] < 0)
+                    waiting_time[minIndex] = 0;
+            }
+        }
+
+        // Calculate averages
+        float totalWaitingTime = 0, totalTurnaroundTime = 0;
+        for (int i = 0; i < n; i++) {
+            totalWaitingTime += waiting_time[i];
+            totalTurnaroundTime += turnaround_time[i];
+        }
+
+        float avgWaitingTime = totalWaitingTime / n;
+        float avgTurnaroundTime = totalTurnaroundTime / n;
+
+        // Output results
+        System.out.println("\nProcess\t\tArrival\t\tBurst\t\tCompletion\tWaiting\t\tTurnaround");
+        for (int i = 0; i < n; i++) {
+            System.out.println(
+                process[i] + "\t\t" +
+                arrival_time[i] + "\t\t" +
+                burst_time[i] + "\t\t" +
+                completion_time[i] + "\t\t" +
+                waiting_time[i] + "\t\t" +
+                turnaround_time[i]
+            );
+        }
+
+        System.out.printf("\nAverage Waiting Time: %.2f\n", avgWaitingTime);
+        System.out.printf("Average Turnaround Time: %.2f\n", avgTurnaroundTime);
+
+        sc.close();
+    }
+}
+
+
+//javac SJF_Preemptive
+//java SJF_Preemptive

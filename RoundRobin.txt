@@ -1,0 +1,74 @@
+//RoundRobin
+
+import java.util.Scanner;
+
+public class RoundRobin {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of processes: ");
+        int n = sc.nextInt();
+
+        int[] arrivalTime = new int[n];
+        int[] burstTime = new int[n];
+        int[] remainingTime = new int[n];
+        int[] waitingTime = new int[n];
+
+        System.out.print("Enter time quantum: ");
+        int quantum = sc.nextInt();
+
+        // Input arrival and burst times
+        for (int i = 0; i < n; i++) {
+            System.out.print("\nEnter arrival time for process " + (i + 1) + ": ");
+            arrivalTime[i] = sc.nextInt();
+
+            System.out.print("Enter burst time for process " + (i + 1) + ": ");
+            burstTime[i] = sc.nextInt();
+
+            remainingTime[i] = burstTime[i];
+        }
+
+        int currentTime = 0;
+        boolean done;
+
+        // Simulation of Round Robin scheduling
+        do {
+            done = true;
+            boolean executedInThisCycle = false;
+
+            for (int i = 0; i < n; i++) {
+                // Check if process has arrived and still has remaining time
+                if (arrivalTime[i] <= currentTime && remainingTime[i] > 0) {
+                    done = false;
+                    executedInThisCycle = true;
+
+                    if (remainingTime[i] > quantum) {
+                        currentTime += quantum;
+                        remainingTime[i] -= quantum;
+                    } else {
+                        currentTime += remainingTime[i];
+                        waitingTime[i] = currentTime - arrivalTime[i] - burstTime[i];
+                        remainingTime[i] = 0;
+                    }
+                }
+            }
+
+            // If no process was executed in this cycle, increment current time
+            if (!executedInThisCycle) {
+                currentTime++;
+            }
+
+        } while (!done);
+
+        // Display results
+        System.out.println("\nProcess\tArrival Time\tBurst Time\tWaiting Time");
+        for (int i = 0; i < n; i++) {
+            System.out.println("P" + (i + 1) + "\t\t" + arrivalTime[i] + "\t\t" + burstTime[i] + "\t\t" + waitingTime[i]);
+        }
+
+        sc.close();
+    }
+}
+
+//javac RoundRobin.java
+//java RoundRobin
